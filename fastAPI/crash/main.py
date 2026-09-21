@@ -2,13 +2,52 @@ from fastapi import FastAPI, status, HTTPException
 from data_de_practica import datitos
 from mis_tipos import Data
 from encontrar_publicacion import encontrar_publicacion
+from db import get_data, get_bi_id,get_controlado
 
 app = FastAPI()
 
+
 @app.get("/")
 def read_root():
-    return {"data": datitos}
+    d = get_data()
+    return {"data": d}
 
+@app.get("/items/{item_id}")
+def read_item(item_id: int | str, q: str | None = None):
+
+    if item_id.isdigit():
+        publicacion = get_bi_id(int(item_id))
+    else:
+        publicacion = get_controlado(item_id)
+
+    return {
+        "item_id": item_id, 
+        "q": q,
+        "data": publicacion
+        }
+
+
+
+"""     if type(item_id) == int:
+        #publicacion = encontrar_publicacion(item_id)
+        publicacion = get_bi_id(item_id)
+
+        if not publicacion:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"el item {item_id} no se encontro mi amiguito !"
+                )
+    elif type(item_id) == str:
+        publicacion = get_controlado(item_id)
+
+        if not publicacion:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"el item {item_id} no se encontro mi amiguito !"
+                )
+ """
+
+""" 
 @app.post("/public", status_code=status.HTTP_201_CREATED) # actualizar status, porque por defecto es 200 y eso esta mal
 def random_name(data: Data):
     print(data)
@@ -73,32 +112,9 @@ def put_item(item_id:int, contenido: Data):
     print(contenido_nuevo)
     datitos[index] = contenido_nuevo
 
-    return{"data": contenido_nuevo, "id": item_id}
+    return{"data": contenido_nuevo, "id": item_id} """
 
 
 
-
-""" from data_de_practica import datitos   
-def find_index(id:int):
-    for index, post in enumerate(datitos):
-        if post["idu"] == id:
-            return index
-
-i = find_index(1)
-print(i, type(i)) """
-
-
-
-
-
-
-
-
-
-""" 
-    if not data:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE, 
-            detail="Error en los datos my friend")
-        return {"mensaje": ""}
- """
+        # Make the changes to the database persistent
+        # conn.commit()
